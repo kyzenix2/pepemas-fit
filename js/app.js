@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const cfg = window.PEPEMAS_CONFIG || {};
-  const CA = cfg.ca || "0xe84bA5b5Fc92B2db9FfE73E92bC066870a830A80";
+  const CA = cfg.ca || "0xbAa251C16F914c617D3dF19387C50d1CDf8650cb";
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Wire verified links from config (fallbacks are already in the HTML)
