@@ -5,11 +5,11 @@ window.PEPEMAS_CONFIG = {
   standard: "ERC-20",
   supply: "1,000,000,000",
   decimals: 18,
-  ca: "0xbAa251C16F914c617D3dF19387C50d1CDf8650cb",
-  xUrl: "https://x.com/pepe_christmasX",
-  xHandle: "@pepe_christmasX",
+  ca: "0x419864f378B30Ddf2B6b97e396022DD476515dF6",
+  xUrl: "https://x.com/elonmas_onX",
+  xHandle: "@elonmas_onX",
   telegramUrl: "",
-  uniswapUrl: "https://app.uniswap.org/swap?chain=ethereum&outputCurrency=0xbAa251C16F914c617D3dF19387C50d1CDf8650cb",
-  dexscreenerUrl: "https://dexscreener.com/ethereum/0xbAa251C16F914c617D3dF19387C50d1CDf8650cb",
-  etherscanUrl: "https://etherscan.io/token/0xbAa251C16F914c617D3dF19387C50d1CDf8650cb"
+  uniswapUrl: "https://app.uniswap.org/swap?chain=ethereum&outputCurrency=0x419864f378B30Ddf2B6b97e396022DD476515dF6",
+  dexscreenerUrl: "https://dexscreener.com/ethereum/0x419864f378B30Ddf2B6b97e396022DD476515dF6",
+  etherscanUrl: "https://etherscan.io/token/0x419864f378B30Ddf2B6b97e396022DD476515dF6"
 };
