@@ -86,44 +86,9 @@
     reveals.forEach((el) => el.classList.add("in"));
   }
 
-  // Cursor-follow spotlight on cards
-  if (window.matchMedia("(pointer: fine)").matches) {
-    document.querySelectorAll(".spot").forEach((card) => {
-      card.addEventListener("pointermove", (e) => {
-        const r = card.getBoundingClientRect();
-        card.style.setProperty("--mx", (e.clientX - r.left) + "px");
-        card.style.setProperty("--my", (e.clientY - r.top) + "px");
-      });
-    });
-
-    // Gentle 3D tilt on hero mascot + bento cards
-    const tilt = (el, max, base) => {
-      el.addEventListener("pointermove", (e) => {
-        const r = el.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5;
-        const y = (e.clientY - r.top) / r.height - 0.5;
-        el.style.transform = base + " perspective(1000px) rotateX(" + (-y * max).toFixed(2) + "deg) rotateY(" + (x * max).toFixed(2) + "deg)";
-      });
-      el.addEventListener("pointerleave", () => { el.style.transform = base; });
-    };
-    if (!reduceMotion) {
-      const mascot = document.getElementById("mascot-card");
-      if (mascot) tilt(mascot, 10, "");
-      document.querySelectorAll(".bento-card").forEach((c) => {
-        c.addEventListener("pointermove", (e) => {
-          const r = c.getBoundingClientRect();
-          const x = (e.clientX - r.left) / r.width - 0.5;
-          const y = (e.clientY - r.top) / r.height - 0.5;
-          c.style.transform = "translateY(-4px) perspective(1200px) rotateX(" + (-y * 3).toFixed(2) + "deg) rotateY(" + (x * 3).toFixed(2) + "deg)";
-        });
-        c.addEventListener("pointerleave", () => { c.style.transform = ""; });
-      });
-    }
-  }
-
   // Snow / bokeh particles
   const canvas = document.getElementById("snow");
-  let boost = false;
+  
   if (canvas && !reduceMotion) {
     const ctx = canvas.getContext("2d");
     let w = 0, h = 0, dpr = 1, particles = [];
@@ -135,7 +100,7 @@
       vy: Math.random() * 0.5 + 0.25,
       vx: (Math.random() - 0.5) * 0.3,
       a: Math.random() * 0.5 + 0.2,
-      bokeh: Math.random() < 0.12,
+      bokeh: Math.random() < 0.08,
       hue: Math.random() < 0.75 ? 0 : 1,
       p: Math.random() * Math.PI * 2
     });
@@ -151,7 +116,7 @@
     const draw = () => {
       t += 0.01;
       ctx.clearRect(0, 0, w, h);
-      const speed = boost ? 2.1 : 1;
+      const speed = 1;
       particles.forEach((p) => {
         p.y += p.vy * speed;
         p.x += p.vx + Math.sin(t + p.p) * 0.25;
@@ -159,14 +124,14 @@
         if (p.x < -12) p.x = w + 12; else if (p.x > w + 12) p.x = -12;
         ctx.beginPath();
         if (p.bokeh) {
-          const col = p.hue === 0 ? "16,245,160" : "56,189,248";
+          const col = "255,196,130";
           const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 5);
-          g.addColorStop(0, "rgba(" + col + "," + (p.a * (boost ? 0.9 : 0.55)) + ")");
+          g.addColorStop(0, "rgba(" + col + "," + (p.a * 0.5) + ")");
           g.addColorStop(1, "rgba(" + col + ",0)");
           ctx.fillStyle = g;
           ctx.arc(p.x, p.y, p.r * 5, 0, Math.PI * 2);
         } else {
-          ctx.fillStyle = "rgba(235,244,255," + p.a + ")";
+          ctx.fillStyle = "rgba(240,246,255," + p.a + ")";
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         }
         ctx.fill();
@@ -176,69 +141,6 @@
     resize();
     window.addEventListener("resize", resize);
     requestAnimationFrame(draw);
-  }
-
-  // Santa Rally visualizer (purely visual, no market data)
-  const chart = document.getElementById("rally-chart");
-  const toggle = document.getElementById("rally-toggle");
-  const boostBtn = document.getElementById("rally-boost-btn");
-  const status = document.getElementById("rally-status");
-  const N = 12;
-  let candles = [];
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-
-  const buildChart = () => {
-    if (!chart) return;
-    chart.innerHTML = "";
-    candles = [];
-    for (let i = 0; i < N; i++) {
-      const el = document.createElement("div");
-      el.className = "candle";
-      el.style.setProperty("--i", i);
-      el.innerHTML = '<span class="wick"></span><span class="body"></span>';
-      chart.appendChild(el);
-      candles.push({ el, level: 18 + i * 3.2 + Math.random() * 8, up: true });
-    }
-    renderChart();
-  };
-  const stepChart = () => {
-    candles.forEach((c, i) => {
-      const trend = boost ? 4.5 + i * 0.25 : (Math.random() - 0.45) * 9;
-      const next = c.level + trend + (Math.random() - 0.5) * 6;
-      c.up = next >= c.level;
-      c.level = clamp(next, 10, boost ? 92 : 70);
-      if (boost && c.level > 90) c.level = 55 + Math.random() * 25 + i; // keep motion alive near the top
-      c.level = clamp(c.level, 10, 94);
-    });
-    renderChart();
-  };
-  const renderChart = () => {
-    candles.forEach((c) => {
-      const bodyH = 8 + Math.random() * 10;
-      const low = clamp(c.level - bodyH / 2, 2, 96);
-      const high = clamp(c.level + bodyH / 2, 2, 98);
-      c.el.style.setProperty("--low", (low - 4) + "%");
-      c.el.style.setProperty("--high", (high + 4) + "%");
-      c.el.style.setProperty("--open-low", low + "%");
-      c.el.style.setProperty("--body", (high - low) + "%");
-      c.el.querySelector(".wick").style.height = ((high + 4) - (low - 4)) + "%";
-      c.el.classList.toggle("up", c.up || boost);
-      c.el.classList.toggle("down", !(c.up || boost));
-    });
-  };
-  const setBoost = (on) => {
-    boost = on;
-    document.body.classList.toggle("rally-on", on);
-    if (toggle) toggle.setAttribute("aria-checked", String(on));
-    if (status) status.textContent = on ? "Santa Rally boost active" : "Cruising mode";
-    if (boostBtn) boostBtn.lastChild.textContent = on ? " Calm the aurora " : " Light the aurora ";
-    stepChart();
-  };
-  if (chart) {
-    buildChart();
-    setInterval(stepChart, 1800);
-    if (toggle) toggle.addEventListener("click", () => setBoost(!boost));
-    if (boostBtn) boostBtn.addEventListener("click", () => setBoost(!boost));
   }
 
   // Christmas countdown (Dec 25)

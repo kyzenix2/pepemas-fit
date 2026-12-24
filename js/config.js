@@ -1,5 +1,5 @@
 window.PEPEMAS_CONFIG = {
-  tokenName: "Pepe's Christmas",
+  tokenName: "Pepemas",
   ticker: "$PEPEMAS",
   chain: "Ethereum",
   standard: "ERC-20",
